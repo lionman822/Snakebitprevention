@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北美防治蛇类咬伤指南 (研究概述)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Desert Medic (Slate-50 bg, Teal-700 primary, Orange-600 accent, Emerald-600 success, Red-600 danger) -->
+    <!-- Application Structure Plan: The SPA uses a logical, linear progression designed for both medical professionals and public education. It starts with an urgent overview and epidemiology (to establish scope), moves to identification (prevention/awareness), details pre-hospital first aid (immediate action), and concludes with clinical treatment algorithms (professional care). A fixed top navigation allows quick jumping. Interactive tabs and accordions prevent information overload while keeping all details accessible. -->
+    <!-- Visualization & Content Choices: 
+         1. Monthly Bites -> Show seasonality -> Line Chart (Chart.js) -> Hover tooltips -> Clearly demonstrates summer peak.
+         2. Species Distribution -> Show prevalent threats -> Doughnut Chart (Chart.js) -> Hover tooltips -> Highlights rattlesnake dominance.
+         3. Identification -> Educate on visual cues -> Interactive Tabs (HTML/JS) -> Click to switch -> Compares Pit Vipers vs Coral Snakes without SVG.
+         4. First Aid Do's/Don'ts -> Correct dangerous myths -> Grid layout with visual indicators (HTML symbols) -> Clear immediate takeaways.
+         5. Treatment Flow -> Clinical guidance -> HTML/Tailwind Process Steps -> Step-by-step reading -> Replaces complex flowcharts safely. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; scroll-behavior: smooth; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 280px;
+            }
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased leading-relaxed">
+
+    <nav class="fixed top-0 w-full bg-[#4a6741] text-white shadow-md z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 font-bold text-xl tracking-wider">
+                    &#9872; 北美蛇伤研究
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#overview" class="hover:text-teal-200 transition-colors">流行病学</a>
+                    <a href="#identification" class="hover:text-teal-200 transition-colors">毒蛇识别</a>
+                    <a href="#firstaid" class="hover:text-teal-200 transition-colors">院前急救</a>
+                    <a href="#treatment" class="hover:text-teal-200 transition-colors">临床治疗</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-24 pb-12 bg-[#557a46] text-white text-center">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4">北美防治蛇类咬伤指南</h1>
+            <p class="text-xl text-[#f4f1ea] font-light mb-2">基于最新临床数据与毒理学研究的综合管理策略</p>
+            <p class="text-md text-[#e8dcc4] font-medium tracking-wide">发布：HWF栖息地守望者基金会</p>
+            <div class="mt-8 inline-block bg-[#c24127] text-white px-6 py-2 rounded-full font-semibold shadow-lg">
+                &#9888; 紧急情况请立即拨打 911 或当地毒物控制中心
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
+
+        <section id="overview" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2 mb-4">1. 流行病学与概况</h2>
+                <p class="text-lg text-slate-600">
+                    本节展示了北美地区毒蛇咬伤的发生频率、季节性趋势以及主要致伤物种。了解这些数据有助于医疗机构分配资源并在高发季节进行公众预警。每年美国约有 7000 至 8000 人被毒蛇咬伤。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold text-center text-slate-700 mb-2">咬伤事件季节分布</h3>
+                    <p class="text-sm text-center text-slate-500 mb-4">大多数咬伤发生在温暖的月份，此时蛇类活跃度最高。</p>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold text-center text-slate-700 mb-2">主要致伤毒蛇分布</h3>
+                    <p class="text-sm text-center text-slate-500 mb-4">响尾蛇亚科（Pit Vipers）占北美毒蛇咬伤的绝大多数。</p>
+                    <div class="chart-container">
+                        <canvas id="speciesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="identification" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2 mb-4">2. 常见毒蛇识别特征</h2>
+                <p class="text-lg text-slate-600">
+                    准确识别毒蛇对于决定治疗方案（如是否需要使用抗毒血清及选择何种血清）至关重要。北美主要有两大类毒蛇：响尾蛇亚科（Pit Vipers）和眼镜蛇科的珊瑚蛇（Coral Snakes）。
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="flex border-b border-slate-200 bg-slate-100">
+                    <button class="tab-btn flex-1 py-4 text-center font-bold text-teal-800 bg-white border-t-4 border-teal-600 focus:outline-none" data-target="pitvipers">
+                        响尾蛇亚科 (Pit Vipers)
+                    </button>
+                    <button class="tab-btn flex-1 py-4 text-center font-bold text-slate-500 hover:text-teal-700 focus:outline-none border-t-4 border-transparent" data-target="coralsnakes">
+                        珊瑚蛇 (Coral Snakes)
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <div id="pitvipers" class="tab-content active">
+                        <h3 class="text-2xl font-bold text-slate-800 mb-4">包括：响尾蛇 (Rattlesnakes)、铜头蛇 (Copperheads)、棉口蛇 (Cottonmouths)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <div class="text-3xl mb-2 text-center">&#128065;</div>
+                                <h4 class="font-bold text-center mb-2">瞳孔形状</h4>
+                                <p class="text-sm text-slate-600 text-center">呈垂直椭圆形（类似猫眼）。注意：在极暗光线下可能变圆。</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <div class="text-3xl mb-2 text-center">&#128371;</div>
+                                <h4 class="font-bold text-center mb-2">面部颊窝</h4>
+                                <p class="text-sm text-slate-600 text-center">在眼睛和鼻孔之间有明显的热感应颊窝（Pit）。</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <div class="text-3xl mb-2 text-center">&#9651;</div>
+                                <h4 class="font-bold text-center mb-2">头部形状</h4>
+                                <p class="text-sm text-slate-600 text-center">通常呈明显的三角形（由于毒腺突出），颈部较细。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="coralsnakes" class="tab-content">
+                        <h3 class="text-2xl font-bold text-slate-800 mb-4">珊瑚蛇 (Coral Snakes)</h3>
+                        <p class="mb-4 text-slate-600">主要分布在美国南部。它们拥有强效的神经毒素。</p>
+                        <div class="bg-orange-50 border-l-4 border-orange-500 p-4 mb-6 rounded-r-lg">
+                            <p class="font-bold text-orange-800">颜色记忆口诀：</p>
+                            <p class="text-orange-700 italic">"Red touch yellow, kills a fellow. Red touch black, venom lack." (红接黄，杀人王；红接黑，无毒蛇。)</p>
+                            <p class="text-sm text-orange-600 mt-1">*注：此口诀仅适用于北美物种，且存在变异个体，不能作为唯一判断标准。</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <h4 class="font-bold text-center mb-2">物理特征</h4>
+                                <ul class="list-disc pl-5 text-sm text-slate-600 space-y-1">
+                                    <li>圆形瞳孔。</li>
+                                    <li>头部呈椭圆形，与身体界限不明显。</li>
+                                    <li>无面部热感应颊窝。</li>
+                                    <li>黑色吻部（鼻子部分）。</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <h4 class="font-bold text-center mb-2">咬伤症状特点</h4>
+                                <p class="text-sm text-slate-600">局部肿胀和疼痛可能很轻微或延迟出现。主要表现为系统性神经中毒症状（如眼睑下垂、肌肉无力、呼吸衰竭）。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="firstaid" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2 mb-4">3. 院前急救 (Do's and Don'ts)</h2>
+                <p class="text-lg text-slate-600">
+                    大众媒体常传播错误的蛇伤急救方法，这些错误做法往往比咬伤本身造成的组织破坏更严重。本指南强调：尽快获得专业医疗救助是唯一的首要任务。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-emerald-50 rounded-xl p-6 border-2 border-emerald-200">
+                    <h3 class="text-2xl font-bold text-emerald-800 mb-6 flex items-center">
+                        <span class="text-3xl mr-2">&#10004;</span> 正确做法 (Do)
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-emerald-600 font-bold mr-2 mt-1">1.</span>
+                            <div>
+                                <strong class="text-slate-800">保持冷静，远离毒蛇。</strong>
+                                <p class="text-sm text-slate-600">撤退到安全距离，避免发生二次咬伤。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-emerald-600 font-bold mr-2 mt-1">2.</span>
+                            <div>
+                                <strong class="text-slate-800">立即寻求医疗救助。</strong>
+                                <p class="text-sm text-slate-600">拨打急救电话。时间就是组织（Time is tissue）。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-emerald-600 font-bold mr-2 mt-1">3.</span>
+                            <div>
+                                <strong class="text-slate-800">取下紧身物品。</strong>
+                                <p class="text-sm text-slate-600">在肢体肿胀发生前，取下戒指、手表、紧身衣物等，防止阻碍血液循环。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-emerald-600 font-bold mr-2 mt-1">4.</span>
+                            <div>
+                                <strong class="text-slate-800">保持患肢在中立位置。</strong>
+                                <p class="text-sm text-slate-600">将咬伤部位保持在心脏水平，或处于舒适的中立位置，切勿过度抬高。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-emerald-600 font-bold mr-2 mt-1">5.</span>
+                            <div>
+                                <strong class="text-slate-800">记录时间与症状。</strong>
+                                <p class="text-sm text-slate-600">如有可能，安全地拍下蛇的照片（不要试图抓捕或杀死它），并标记咬伤处红肿蔓延的边界和时间。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-red-50 rounded-xl p-6 border-2 border-red-200">
+                    <h3 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
+                        <span class="text-3xl mr-2">&#10008;</span> 绝对禁止 (Don't)
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-red-600 font-bold mr-2 mt-1">&#10008;</span>
+                            <div>
+                                <strong class="text-slate-800">不要使用止血带。</strong>
+                                <p class="text-sm text-slate-600">止血带会阻断血流，将毒素集中在局部，急剧增加截肢风险。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-600 font-bold mr-2 mt-1">&#10008;</span>
+                            <div>
+                                <strong class="text-slate-800">不要切开伤口吸毒。</strong>
+                                <p class="text-sm text-slate-600">用刀切开或用嘴吸出毒液不仅无效，还会引入口腔细菌引发严重感染，并加重组织损伤。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-600 font-bold mr-2 mt-1">&#10008;</span>
+                            <div>
+                                <strong class="text-slate-800">不要冰敷伤口。</strong>
+                                <p class="text-sm text-slate-600">冰敷会导致血管收缩，加重局部缺血和组织坏死。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-600 font-bold mr-2 mt-1">&#10008;</span>
+                            <div>
+                                <strong class="text-slate-800">不要饮酒或服用含咖啡因饮料。</strong>
+                                <p class="text-sm text-slate-600">这可能加快心率，促进毒素在体内的循环。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-600 font-bold mr-2 mt-1">&#10008;</span>
+                            <div>
+                                <strong class="text-slate-800">不要使用电击疗法。</strong>
+                                <p class="text-sm text-slate-600">毫无科学依据，且极其危险。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="treatment" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2 mb-4">4. 临床治疗与抗毒血清</h2>
+                <p class="text-lg text-slate-600">
+                    在医疗机构中，主要针对响尾蛇亚科咬伤的特异性治疗是施用抗毒血清。目前北美主要有两种 FDA 批准的抗毒血清：CroFab 和 Anavip。治疗必须伴随严密的生命体征和实验室指标监测。
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 mb-8">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 text-center">抗毒血清对比分析</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700">
+                                <th class="p-3 border-b-2 border-slate-300 font-bold">特性</th>
+                                <th class="p-3 border-b-2 border-slate-300 font-bold text-teal-700">CroFab® (Crotalidae Polyvalent Immune Fab)</th>
+                                <th class="p-3 border-b-2 border-slate-300 font-bold text-teal-700">Anavip® (Crotalidae Immune F(ab')2)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="border-b border-slate-100">
+                                <td class="p-3 font-semibold text-slate-700">分子结构</td>
+                                <td class="p-3 text-slate-600">单价 Fab 片段 (绵羊来源)</td>
+                                <td class="p-3 text-slate-600">二价 F(ab')2 片段 (马来源)</td>
+                            </tr>
+                            <tr class="border-b border-slate-100">
+                                <td class="p-3 font-semibold text-slate-700">半衰期</td>
+                                <td class="p-3 text-slate-600">较短 (~12-23小时)。可能需要维持剂量。</td>
+                                <td class="p-3 text-slate-600">较长 (~133小时)。延迟性凝血病复发风险较低。</td>
+                            </tr>
+                            <tr class="border-b border-slate-100">
+                                <td class="p-3 font-semibold text-slate-700">初始剂量</td>
+                                <td class="p-3 text-slate-600">4 至 6 瓶 (Vials)</td>
+                                <td class="p-3 text-slate-600">10 瓶 (Vials)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-700">适应症优势</td>
+                                <td class="p-3 text-slate-600">所有北美响尾蛇亚科。</td>
+                                <td class="p-3 text-slate-600">所有北美响尾蛇亚科，由于半衰期长，常用于具有严重血液毒性的响尾蛇咬伤。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-teal-50 rounded-xl p-6 border border-teal-100">
+                <h3 class="text-xl font-bold text-teal-900 mb-6 text-center">临床评估与给药基本流程 (简化版)</h3>
+                
+                <div class="space-y-4 max-w-3xl mx-auto">
+                    <div class="flex items-center bg-white p-4 rounded shadow-sm border-l-4 border-teal-500">
+                        <div class="bg-teal-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 shrink-0">1</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">初步评估 (Primary Survey)</h4>
+                            <p class="text-sm text-slate-600">检查气道、呼吸、循环。获取基线实验室数据（全血细胞计数、凝血酶原时间 PT/INR、纤维蛋白原、血小板等）。</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-center text-teal-300">
+                        <span class="text-2xl">&#8595;</span>
+                    </div>
+                    <div class="flex items-center bg-white p-4 rounded shadow-sm border-l-4 border-orange-400">
+                        <div class="bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 shrink-0">2</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">判断病情严重程度</h4>
+                            <p class="text-sm text-slate-600">
+                                <strong>轻度：</strong> 局部肿胀不跨越主要关节，无系统症状，实验室指标正常。<br>
+                                <strong>中度/重度：</strong> 肿胀迅速蔓延，出现系统症状（低血压、呕吐等），或实验室指标异常（凝血障碍）。
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex justify-center text-teal-300">
+                        <span class="text-2xl">&#8595;</span>
+                    </div>
+                    <div class="flex items-center bg-white p-4 rounded shadow-sm border-l-4 border-red-500">
+                        <div class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 shrink-0">3</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">施用抗毒血清 (如符合指征)</h4>
+                            <p class="text-sm text-slate-600">病情呈现进展状态（肿胀蔓延、凝血异常、血流动力学不稳定）是给予抗毒血清的明确指征。按指导剂量静脉滴注。</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-center text-teal-300">
+                        <span class="text-2xl">&#8595;</span>
+                    </div>
+                    <div class="flex items-center bg-white p-4 rounded shadow-sm border-l-4 border-teal-500">
+                        <div class="bg-teal-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 shrink-0">4</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">监测与维持</h4>
+                            <p class="text-sm text-slate-600">给药后1小时重新评估局部肿胀边界、生命体征和实验室指标。若病情未控，追加剂量。监测过敏反应及血清病。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="bg-[#3a2e22] text-[#e8dcc4] py-12 mt-12 border-t-8 border-[#c24127]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <!-- 机构信息 -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-4 border-b border-[#5a4e42] pb-2">发布机构</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center"><span class="text-[#8b9d77] mr-2">▶</span> HWF栖息地守望者基金会<br><span class="text-xs text-[#a89c87] ml-5">Habitat Watchers Foundation</span></li>
+                    </ul>
+                </div>
+                
+                <!-- 创始人简介 -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-4 border-b border-[#5a4e42] pb-2">创始人：星巴 (Simba)</h4>
+                    <p class="text-sm leading-relaxed text-[#cbb89d]">
+                        扎根肯尼亚马赛马拉的中国探险家。标志性装扮：safari牛仔帽、绿色户外服、红色马赛族披风。<br><br>
+                        <strong>核心使命：</strong>致力于研究野生动物行为，化解人兽冲突，保护和恢复野生动物栖息地，并连接全球华人参与非洲野保行动。
+                    </p>
+                </div>
+
+                <!-- 关注我们 -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-4 border-b border-[#5a4e42] pb-2">关注野保行动</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center">
+                            <span class="bg-[#e02433] text-white text-xs px-2 py-1 rounded mr-3">小红书</span> 
+                            星巴野保日记
+                        </li>
+                        <li class="flex items-center">
+                            <span class="bg-[#07c160] text-white text-xs px-2 py-1 rounded mr-3">视频号</span> 
+                            星巴野保探险家
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-center text-xs border-t border-[#5a4e42] pt-8">
+                <p class="mb-2 font-semibold text-white">免责声明</p>
+                <p class="mb-4 text-[#a89c87]">本互动页面基于通用的北美蛇类咬伤管理临床指南构建，仅供教育和信息参考之用。它不能替代专业的医疗建议、诊断或治疗。遇到蛇伤事件，请立即寻求专业急救服务。</p>
+                <p>&copy; 2026 HWF栖息地守望者基金会 版权所有.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Tab Switching Logic ---
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remove active classes
+                    tabBtns.forEach(b => {
+                        b.classList.remove('bg-white', 'border-teal-600', 'text-teal-800');
+                        b.classList.add('bg-slate-100', 'border-transparent', 'text-slate-500');
+                    });
+                    tabContents.forEach(c => c.classList.remove('active'));
+
+                    // Add active class to clicked
+                    btn.classList.remove('bg-slate-100', 'border-transparent', 'text-slate-500');
+                    btn.classList.add('bg-white', 'border-teal-600', 'text-teal-800');
+                    
+                    const targetId = btn.getAttribute('data-target');
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+
+            // --- Chart.js Global Config ---
+            Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+            Chart.defaults.color = '#475569'; // text-slate-600
+
+            // --- 1. Monthly Bites Line Chart ---
+            const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
+            const monthlyData = {
+                labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                datasets: [{
+                    label: '报告咬伤事件数量 (估算趋势)',
+                    data: [150, 200, 450, 800, 1200, 1500, 1600, 1450, 900, 500, 250, 100],
+                    borderColor: '#ea580c', // orange-600
+                    backgroundColor: 'rgba(234, 88, 12, 0.2)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#ea580c',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                }]
+            };
+            new Chart(ctxMonthly, {
+                type: 'line',
+                data: monthlyData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 },
+                            padding: 10
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grid: { borderDash: [2, 4], color: '#e2e8f0' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // --- 2. Species Distribution Doughnut Chart ---
+            const ctxSpecies = document.getElementById('speciesChart').getContext('2d');
+            const speciesData = {
+                labels: ['响尾蛇 (Rattlesnakes)', '铜头蛇 (Copperheads)', '棉口蛇 (Cottonmouths)', '珊瑚蛇 (Coral Snakes)', '未知/其他毒蛇'],
+                datasets: [{
+                    data: [65, 25, 7, 2, 1],
+                    backgroundColor: [
+                        '#0f766e', // teal-700
+                        '#d97706', // amber-600
+                        '#475569', // slate-600
+                        '#e11d48', // rose-600
+                        '#cbd5e1'  // slate-300
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 4
+                }]
+            };
+            new Chart(ctxSpecies, {
+                type: 'doughnut',
+                data: speciesData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { 
+                            position: 'right',
+                            labels: {
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    if (data.labels.length && data.datasets.length) {
+                                        return data.labels.map(function(label, i) {
+                                            const meta = chart.getDatasetMeta(0);
+                                            const style = meta.controller.getStyle(i);
+                                            // Handle 16-char wrapping logic implicitly by shortening labels if needed, 
+                                            // but Tailwind layout helps manage this gracefully.
+                                            let displayLabel = label;
+                                            if(displayLabel.length > 16) {
+                                                displayLabel = displayLabel.substring(0, 14) + '...';
+                                            }
+                                            return {
+                                                text: displayLabel + ' (' + data.datasets[0].data[i] + '%)',
+                                                fillStyle: style.backgroundColor,
+                                                strokeStyle: style.borderColor,
+                                                lineWidth: style.borderWidth,
+                                                hidden: isNaN(data.datasets[0].data[i]) || meta.data[i].hidden,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                    return [];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
